@@ -1,4 +1,4 @@
-﻿using Project.Domain.Models.Base;
+﻿    using Project.Domain.Models.Base;
 using Project.Domain.Models.Products;
 
 namespace Project.Domain.Models.Categories

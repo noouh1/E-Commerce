@@ -12,7 +12,12 @@ public class AddCartItemCommandHandler(IMapper mapper, IRepository<Domain.Models
     public async Task<Response<string>> Handle(AddCartItemCommand request, CancellationToken cancellationToken)
     {
         var item = mapper.Map<Domain.Models.CartItem.CartItem>(request);
+        // Ensure unit price is used from the request and calculate total price
+        item.UnitPrice = request.UnitPrice;
+        item.TotalPrice = request.UnitPrice * request.Quantity;
+
         await itemrepository.AddAsync(item, cancellationToken);
-        return Response<string>.Success();
+        // Return the created cart item id as string
+        return Response<string>.Success(item.Id.ToString());
     }
 }

@@ -8,6 +8,7 @@ public class CartItem : Entity
     public Guid ProductId { get; set; }
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }
+    public decimal TotalPrice { get; set; }
 
     public Cart.Cart Cart { get; set; }
     public Product Product { get; set; }
