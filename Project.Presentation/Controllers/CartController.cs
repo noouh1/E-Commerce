@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Project.Application.Features.Cart.Commands.Create;
 using Project.Application.Features.Cart.Commands.Delete;
 using Project.Application.Features.Cart.Queries.GetAll;
+using Project.Application.Features.Cart.Queries.GetById;
 using Project.Domain.Routes.BaseRouter;
 
 namespace Project.Presentation.Controllers;
@@ -25,7 +26,7 @@ public class CartController : BaseController
     [HttpGet(Router.CartRouter.GetById)]
     public async Task<IActionResult> GetById(Guid id)
     {
-        var result = await mediator.Send(new GetAllCartQuery());
+        var result = await mediator.Send(new GetCartByIdQuery(id));
         return Result(result);
     }
     
