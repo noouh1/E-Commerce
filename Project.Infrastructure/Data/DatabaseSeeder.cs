@@ -5,24 +5,31 @@ using Project.Domain.Models.Products;
 namespace Project.Infrastructure.Data;
 
 /// <summary>
-/// The demo catalogue: four categories and thirty-two lots, each with a photo. It only runs when the
-/// database has no categories, so it never duplicates rows or overwrites a real catalogue.
+/// The demo catalogue: four categories and twenty-four lots, each with a photo. It adds what is
+/// missing and never duplicates a lot, so it is safe to run against a database that is already live.
 /// </summary>
 public static class DatabaseSeeder
 {
+    private static readonly string[] CategoryNames = { "Desk", "Home", "Books", "Electronics" };
+
     public static async Task SeedAsync(ApplicationDbContext context, CancellationToken cancellationToken = default)
     {
-        if (await context.Set<Category>().AnyAsync(cancellationToken))
+        var categories = await context.Set<Category>().ToDictionaryAsync(category => category.Name, cancellationToken);
+
+        foreach (var name in CategoryNames)
         {
-            return;
+            if (categories.ContainsKey(name))
+            {
+                continue;
+            }
+
+            var category = new Category { Id = Guid.NewGuid(), Name = name };
+            categories[name] = category;
+            context.Add(category);
         }
 
-        var categories = new Dictionary<string, Category>();
-
-        categories["Desk"] = new Category { Id = Guid.NewGuid(), Name = "Desk" };
-        categories["Home"] = new Category { Id = Guid.NewGuid(), Name = "Home" };
-        categories["Books"] = new Category { Id = Guid.NewGuid(), Name = "Books" };
-        categories["Electronics"] = new Category { Id = Guid.NewGuid(), Name = "Electronics" };
+        // Categories first: every lot below points at one of them by id.
+        await context.SaveChangesAsync(cancellationToken);
 
         var products = new List<Product>
         {
@@ -79,16 +86,6 @@ public static class DatabaseSeeder
             new Product
             {
                 Id = Guid.NewGuid(),
-                Name = "Desk Mat",
-                Description = "Wool felt mat, 80 by 40 cm, stitched edge, warm grey.",
-                Price = 29.0m,
-                StockQuantity = 22,
-                ImageUrl = "/images/products/desk-mat.jpg",
-                CategoryId = categories["Desk"].Id
-            },
-            new Product
-            {
-                Id = Guid.NewGuid(),
                 Name = "Monitor Riser",
                 Description = "Solid oak riser with a shelf for the keyboard underneath.",
                 Price = 45.0m,
@@ -99,51 +96,11 @@ public static class DatabaseSeeder
             new Product
             {
                 Id = Guid.NewGuid(),
-                Name = "Cable Tray",
-                Description = "Powder-coated steel tray that clamps under the desk.",
-                Price = 22.0m,
-                StockQuantity = 26,
-                ImageUrl = "/images/products/cable-tray.jpg",
-                CategoryId = categories["Desk"].Id
-            },
-            new Product
-            {
-                Id = Guid.NewGuid(),
-                Name = "Ceramic Mug",
-                Description = "Stoneware mug, 300 ml, matte glaze outside and clear inside.",
-                Price = 12.5m,
-                StockQuantity = 60,
-                ImageUrl = "/images/products/ceramic-mug.jpg",
-                CategoryId = categories["Home"].Id
-            },
-            new Product
-            {
-                Id = Guid.NewGuid(),
-                Name = "Pour-Over Kettle",
-                Description = "Gooseneck kettle, 1 litre, brushed steel with a wooden handle.",
-                Price = 54.0m,
-                StockQuantity = 14,
-                ImageUrl = "/images/products/pour-over-kettle.jpg",
-                CategoryId = categories["Home"].Id
-            },
-            new Product
-            {
-                Id = Guid.NewGuid(),
                 Name = "Cotton Throw",
                 Description = "Woven cotton throw, 130 by 170 cm, natural undyed yarn.",
                 Price = 38.0m,
                 StockQuantity = 20,
                 ImageUrl = "/images/products/cotton-throw.jpg",
-                CategoryId = categories["Home"].Id
-            },
-            new Product
-            {
-                Id = Guid.NewGuid(),
-                Name = "Stoneware Bowl",
-                Description = "Serving bowl, 24 cm, reactive glaze, dishwasher safe.",
-                Price = 16.0m,
-                StockQuantity = 35,
-                ImageUrl = "/images/products/stoneware-bowl.jpg",
                 CategoryId = categories["Home"].Id
             },
             new Product
@@ -159,21 +116,11 @@ public static class DatabaseSeeder
             new Product
             {
                 Id = Guid.NewGuid(),
-                Name = "Walnut Coasters",
-                Description = "Set of four solid walnut coasters with a cork base.",
-                Price = 18.0m,
-                StockQuantity = 45,
-                ImageUrl = "/images/products/walnut-coasters.jpg",
-                CategoryId = categories["Home"].Id
-            },
-            new Product
-            {
-                Id = Guid.NewGuid(),
-                Name = "Glass Carafe",
-                Description = "Borosilicate carafe, 1 litre, with a cork stopper.",
-                Price = 21.0m,
-                StockQuantity = 24,
-                ImageUrl = "/images/products/glass-carafe.jpg",
+                Name = "Stoneware Bowl",
+                Description = "Serving bowl, 24 cm, reactive glaze, dishwasher safe.",
+                Price = 16.0m,
+                StockQuantity = 35,
+                ImageUrl = "/images/products/stoneware-bowl.jpg",
                 CategoryId = categories["Home"].Id
             },
             new Product
@@ -224,16 +171,6 @@ public static class DatabaseSeeder
                 Price = 39.0m,
                 StockQuantity = 11,
                 ImageUrl = "/images/products/refactoring.jpg",
-                CategoryId = categories["Books"].Id
-            },
-            new Product
-            {
-                Id = Guid.NewGuid(),
-                Name = "Domain-Driven Design",
-                Description = "Tackling complexity in the heart of software.",
-                Price = 46.0m,
-                StockQuantity = 7,
-                ImageUrl = "/images/products/domain-driven-design.jpg",
                 CategoryId = categories["Books"].Id
             },
             new Product
@@ -319,16 +256,6 @@ public static class DatabaseSeeder
             new Product
             {
                 Id = Guid.NewGuid(),
-                Name = "Smart Plug",
-                Description = "Wi-Fi plug with energy monitoring and a physical switch.",
-                Price = 15.0m,
-                StockQuantity = 55,
-                ImageUrl = "/images/products/smart-plug.jpg",
-                CategoryId = categories["Electronics"].Id
-            },
-            new Product
-            {
-                Id = Guid.NewGuid(),
                 Name = "Portable SSD",
                 Description = "1 TB solid state drive, USB 3.2, pocket sized.",
                 Price = 98.0m,
@@ -348,8 +275,22 @@ public static class DatabaseSeeder
             },
         };
 
-        context.AddRange(categories.Values);
-        context.AddRange(products);
+        var existing = await context.Set<Product>().ToDictionaryAsync(product => product.Name, cancellationToken);
+
+        foreach (var product in products)
+        {
+            if (!existing.TryGetValue(product.Name, out var current))
+            {
+                context.Add(product);
+                continue;
+            }
+
+            if (string.IsNullOrEmpty(current.ImageUrl))
+            {
+                current.ImageUrl = product.ImageUrl;
+                context.Update(current);
+            }
+        }
 
         await context.SaveChangesAsync(cancellationToken);
     }
