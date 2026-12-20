@@ -5,19 +5,25 @@ using Project.Domain.Responses;
 
 namespace Project.Application.Features.Products.Commands.Update;
 
-public class UpdateProductCommandHandler(IRepository<Product> productRepository) : ICommandHandler<UpdateProductCommand,Guid>
+public class UpdateProductCommandHandler(IRepository<Product> productRepository)
+    : ICommandHandler<UpdateProductCommand, Guid>
 {
     public async Task<Response<Guid>> Handle(UpdateProductCommand request, CancellationToken cancellationToken)
     {
-        var product = await productRepository.GetByIdAsync(request.id, cancellationToken);
+        var product = await productRepository.GetByIdAsync(request.Id, cancellationToken);
         if (product is null)
         {
             return Response<Guid>.NotFound("Product not found.");
         }
 
-        product.Name = request.name;
+        product.Name = request.Name;
+        product.Description = request.Description;
+        product.Price = request.Price;
+        product.StockQuantity = request.StockQuantity;
+        product.CategoryId = request.CategoryId;
+
         await productRepository.UpdateAsync(product, cancellationToken);
+
         return Response<Guid>.Success(product.Id);
     }
-    
 }

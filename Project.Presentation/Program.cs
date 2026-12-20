@@ -1,3 +1,4 @@
+using Microsoft.OpenApi.Models;
 using Project.Application;
 using Project.Infrastructure;
 using Project.Presentation;
@@ -13,20 +14,44 @@ builder
     .Services
     .AddApplication()
     .AddInfrastructure(configuration)
-    .AddPresentation();
+    .AddPresentation(configuration);
 
-// Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "E-Commerce API",
+        Version = "v1",
+        Description = "A layered ASP.NET Core 8 REST API for products, categories, carts and cart items. " +
+                      "Register or log in first, then send the returned JWT as a Bearer token."
+    });
 
-builder.Services.AddSwaggerGen();
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Paste the token returned by POST /Api/V1/Auth/login."
+    });
+
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 var app = builder.Build();
 
-app.MapControllers();
+app.UseExceptionHandler();
 
-app.ApplyMigrations();
-
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -34,5 +59,14 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+app.MapHealthChecks("/health");
+
+app.ApplyMigrations();
+app.SeedDatabase();
 
 app.Run();

@@ -5,4 +5,4 @@ using Project.Domain.Responses;
 
 namespace Project.Application.Features.Products.Queries.GetAll;
 
-public record GetAllProductsQuery(string? Name): BaseFilter, IQuery<PaginatedResult<ProductDto>>;
+public record GetAllProductsQuery(string? Name, Guid? CategoryId) : BaseFilter, IQuery<PaginatedResult<ProductDto>>;

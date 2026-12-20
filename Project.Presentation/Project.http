@@ -1,6 +1,53 @@
-@Project_HostAddress = http://localhost:5161
+@host = http://localhost:5161
+@token = paste-token-here
 
-GET {{Project_HostAddress}}/weatherforecast/
+### Register (returns a JWT)
+POST {{host}}/Api/V1/Auth/register
+Content-Type: application/json
+
+{
+  "name": "Abdo",
+  "email": "abdo@example.com",
+  "password": "Passw0rd!"
+}
+
+### Login
+POST {{host}}/Api/V1/Auth/login
+Content-Type: application/json
+
+{
+  "email": "abdo@example.com",
+  "password": "Passw0rd!"
+}
+
+### Products (anonymous, paged)
+GET {{host}}/Api/V1/Products?pageNumber=1&pageSize=5
 Accept: application/json
 
-###
+### Create a product (requires a token)
+POST {{host}}/Api/V1/Products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Wireless Mouse",
+  "description": "Rechargeable 2.4 GHz mouse with a silent click.",
+  "price": 24.99,
+  "stockQuantity": 40,
+  "categoryId": "00000000-0000-0000-0000-000000000000"
+}
+
+### Create a cart for the current user
+POST {{host}}/Api/V1/Carts
+Authorization: Bearer {{token}}
+
+### Add a product to a cart
+POST {{host}}/Api/V1/CartItems
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cartId": "00000000-0000-0000-0000-000000000000",
+  "productId": "00000000-0000-0000-0000-000000000000",
+  "quantity": 2
+}

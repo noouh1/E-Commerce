@@ -2,4 +2,9 @@ using Project.Application.Abstractions.Messaging;
 
 namespace Project.Application.Features.Products.Commands.Add;
 
-public record AddProductCommand(string Name, Guid CategoryId) : ICommand<string>;
+public record AddProductCommand(
+    string Name,
+    string? Description,
+    decimal Price,
+    int StockQuantity,
+    Guid CategoryId) : ICommand<Guid>;

@@ -28,6 +28,9 @@ public class CartControllerTests
         };
     }
 
+    private static CartDto EmptyCart(Guid cartId) =>
+        new(cartId, Guid.NewGuid(), Array.Empty<Project.Application.Features.CartItem.Dtos.CartItemDto>(), 0m);
+
     [Fact]
     public async Task GetById_SendsGetCartByIdQuery_WithTheRequestedId()
     {
@@ -37,7 +40,7 @@ public class CartControllerTests
         var mediator = new Mock<IMediator>();
         mediator
             .Setup(m => m.Send(It.IsAny<GetCartByIdQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Response<CartDto>.Success(new CartDto(cartId, Guid.NewGuid())));
+            .ReturnsAsync(Response<CartDto>.Success(EmptyCart(cartId)));
         var controller = CreateController(mediator);
 
         await controller.GetById(cartId);
@@ -56,7 +59,7 @@ public class CartControllerTests
         var mediator = new Mock<IMediator>();
         mediator
             .Setup(m => m.Send(It.Is<GetCartByIdQuery>(q => q.id == cartId), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Response<CartDto>.Success(new CartDto(cartId, Guid.NewGuid())));
+            .ReturnsAsync(Response<CartDto>.Success(EmptyCart(cartId)));
         var controller = CreateController(mediator);
 
         var result = await controller.GetById(cartId);
@@ -64,7 +67,7 @@ public class CartControllerTests
         var ok = Assert.IsType<OkObjectResult>(result);
         var response = Assert.IsType<Response<CartDto>>(ok.Value);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(cartId, response.Data!.id);
+        Assert.Equal(cartId, response.Data!.Id);
     }
 
     [Fact]
@@ -73,7 +76,7 @@ public class CartControllerTests
         var mediator = new Mock<IMediator>();
         mediator
             .Setup(m => m.Send(It.IsAny<GetCartByIdQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Response<CartDto>.NotFound("Cart not found"));
+            .ReturnsAsync(Response<CartDto>.NotFound("Cart not found."));
         var controller = CreateController(mediator);
 
         var result = await controller.GetById(Guid.NewGuid());
