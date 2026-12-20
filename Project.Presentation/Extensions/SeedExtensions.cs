@@ -14,7 +14,14 @@ public static class SeedExtensions
         var configuration = app.ApplicationServices.GetRequiredService<IConfiguration>();
         var environment = app.ApplicationServices.GetRequiredService<IWebHostEnvironment>();
 
-        if (!environment.IsDevelopment() || !configuration.GetValue("Database:Seed", true))
+        var seedOutsideDevelopment = configuration.GetValue("Database:SeedOutsideDevelopment", false);
+
+        if (!configuration.GetValue("Database:Seed", true))
+        {
+            return;
+        }
+
+        if (!environment.IsDevelopment() && !seedOutsideDevelopment)
         {
             return;
         }
