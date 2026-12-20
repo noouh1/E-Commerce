@@ -13,6 +13,9 @@ namespace Project.Domain.Models.Products
 
         public int StockQuantity { get; set; }
 
+        /// <summary>A path or absolute URL to the product photo. Optional: not every lot has one.</summary>
+        public string? ImageUrl { get; set; }
+
         public Guid CategoryId { get; set; }
         public virtual Category Category { get; set; } = null!;
     }

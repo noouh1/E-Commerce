@@ -4,57 +4,35 @@ using Project.Domain.Models.Products;
 
 namespace Project.Infrastructure.Data;
 
+/// <summary>
+/// The demo catalogue: four categories and twenty-four lots, each with a photo. It adds what is
+/// missing and never duplicates a lot, so it is safe to run against a database that is already live.
+/// </summary>
 public static class DatabaseSeeder
 {
+    private static readonly string[] CategoryNames = { "Desk", "Home", "Books", "Electronics" };
+
     public static async Task SeedAsync(ApplicationDbContext context, CancellationToken cancellationToken = default)
     {
-        if (await context.Set<Category>().AnyAsync(cancellationToken))
+        var categories = await context.Set<Category>().ToDictionaryAsync(category => category.Name, cancellationToken);
+
+        foreach (var name in CategoryNames)
         {
-            return;
+            if (categories.ContainsKey(name))
+            {
+                continue;
+            }
+
+            var category = new Category { Id = Guid.NewGuid(), Name = name };
+            categories[name] = category;
+            context.Add(category);
         }
 
-        var electronics = new Category { Id = Guid.NewGuid(), Name = "Electronics" };
-        var books = new Category { Id = Guid.NewGuid(), Name = "Books" };
-        var home = new Category { Id = Guid.NewGuid(), Name = "Home" };
+        // Categories first: every lot below points at one of them by id.
+        await context.SaveChangesAsync(cancellationToken);
 
-        var products = new[]
+        var products = new List<Product>
         {
-            new Product
-            {
-                Id = Guid.NewGuid(),
-                Name = "Wireless Mouse",
-                Description = "Rechargeable 2.4 GHz mouse with a silent click.",
-                Price = 24.99m,
-                StockQuantity = 40,
-                CategoryId = electronics.Id
-            },
-            new Product
-            {
-                Id = Guid.NewGuid(),
-                Name = "USB-C Hub",
-                Description = "Seven-port hub: HDMI, USB 3.0, SD card reader and 100 W pass-through charging.",
-                Price = 39.50m,
-                StockQuantity = 25,
-                CategoryId = electronics.Id
-            },
-            new Product
-            {
-                Id = Guid.NewGuid(),
-                Name = "Mechanical Keyboard",
-                Description = "Tenkeyless keyboard with brown switches and a detachable cable.",
-                Price = 79.00m,
-                StockQuantity = 15,
-                CategoryId = electronics.Id
-            },
-            new Product
-            {
-                Id = Guid.NewGuid(),
-                Name = "Clean Code",
-                Description = "A handbook of agile software craftsmanship.",
-                Price = 32.00m,
-                StockQuantity = 10,
-                CategoryId = books.Id
-            },
             new Product
             {
                 Id = Guid.NewGuid(),
@@ -62,12 +40,257 @@ public static class DatabaseSeeder
                 Description = "LED lamp with three colour temperatures and adjustable brightness.",
                 Price = 18.75m,
                 StockQuantity = 30,
-                CategoryId = home.Id
-            }
+                ImageUrl = "/images/products/desk-lamp.jpg",
+                CategoryId = categories["Desk"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Mechanical Keyboard",
+                Description = "Tenkeyless keyboard with brown switches and a detachable cable.",
+                Price = 79.0m,
+                StockQuantity = 15,
+                ImageUrl = "/images/products/mechanical-keyboard.jpg",
+                CategoryId = categories["Desk"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Wireless Mouse",
+                Description = "Rechargeable 2.4 GHz mouse with a silent click.",
+                Price = 24.99m,
+                StockQuantity = 40,
+                ImageUrl = "/images/products/wireless-mouse.jpg",
+                CategoryId = categories["Desk"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "USB-C Hub",
+                Description = "Seven-port hub: HDMI, USB 3.0, SD card reader and 100 W pass-through charging.",
+                Price = 39.5m,
+                StockQuantity = 25,
+                ImageUrl = "/images/products/usb-c-hub.jpg",
+                CategoryId = categories["Desk"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Laptop Stand",
+                Description = "Folded aluminium stand that lifts the screen to eye level.",
+                Price = 34.0m,
+                StockQuantity = 18,
+                ImageUrl = "/images/products/laptop-stand.jpg",
+                CategoryId = categories["Desk"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Monitor Riser",
+                Description = "Solid oak riser with a shelf for the keyboard underneath.",
+                Price = 45.0m,
+                StockQuantity = 12,
+                ImageUrl = "/images/products/monitor-riser.jpg",
+                CategoryId = categories["Desk"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Cotton Throw",
+                Description = "Woven cotton throw, 130 by 170 cm, natural undyed yarn.",
+                Price = 38.0m,
+                StockQuantity = 20,
+                ImageUrl = "/images/products/cotton-throw.jpg",
+                CategoryId = categories["Home"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Linen Cushion",
+                Description = "Washed linen cover, 45 by 45 cm, with a feather insert.",
+                Price = 26.0m,
+                StockQuantity = 28,
+                ImageUrl = "/images/products/linen-cushion.jpg",
+                CategoryId = categories["Home"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Stoneware Bowl",
+                Description = "Serving bowl, 24 cm, reactive glaze, dishwasher safe.",
+                Price = 16.0m,
+                StockQuantity = 35,
+                ImageUrl = "/images/products/stoneware-bowl.jpg",
+                CategoryId = categories["Home"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Wall Clock",
+                Description = "Silent sweep clock, 30 cm, oak rim and printed face.",
+                Price = 42.0m,
+                StockQuantity = 16,
+                ImageUrl = "/images/products/wall-clock.jpg",
+                CategoryId = categories["Home"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Clean Code",
+                Description = "A handbook of agile software craftsmanship.",
+                Price = 32.0m,
+                StockQuantity = 10,
+                ImageUrl = "/images/products/clean-code.jpg",
+                CategoryId = categories["Books"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "The Pragmatic Programmer",
+                Description = "Your journey to mastery, twentieth anniversary edition.",
+                Price = 34.0m,
+                StockQuantity = 12,
+                ImageUrl = "/images/products/pragmatic-programmer.jpg",
+                CategoryId = categories["Books"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Designing Data-Intensive Applications",
+                Description = "The big ideas behind reliable, scalable and maintainable systems.",
+                Price = 44.0m,
+                StockQuantity = 9,
+                ImageUrl = "/images/products/designing-data-intensive-applications.jpg",
+                CategoryId = categories["Books"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Refactoring",
+                Description = "Improving the design of existing code, second edition.",
+                Price = 39.0m,
+                StockQuantity = 11,
+                ImageUrl = "/images/products/refactoring.jpg",
+                CategoryId = categories["Books"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "The Mythical Man-Month",
+                Description = "Essays on software engineering, anniversary edition.",
+                Price = 28.0m,
+                StockQuantity = 14,
+                ImageUrl = "/images/products/mythical-man-month.jpg",
+                CategoryId = categories["Books"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Working Effectively with Legacy Code",
+                Description = "Techniques for getting a test harness around old code.",
+                Price = 37.0m,
+                StockQuantity = 8,
+                ImageUrl = "/images/products/legacy-code.jpg",
+                CategoryId = categories["Books"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Code Complete",
+                Description = "A practical handbook of software construction.",
+                Price = 41.0m,
+                StockQuantity = 10,
+                ImageUrl = "/images/products/code-complete.jpg",
+                CategoryId = categories["Books"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Wireless Earbuds",
+                Description = "True wireless earbuds with a charging case and 24 hours of playback.",
+                Price = 89.0m,
+                StockQuantity = 20,
+                ImageUrl = "/images/products/wireless-earbuds.jpg",
+                CategoryId = categories["Electronics"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Bluetooth Speaker",
+                Description = "Portable speaker, 12 hours of battery, splash resistant.",
+                Price = 65.0m,
+                StockQuantity = 17,
+                ImageUrl = "/images/products/bluetooth-speaker.jpg",
+                CategoryId = categories["Electronics"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Power Bank",
+                Description = "20,000 mAh battery with 30 W USB-C output.",
+                Price = 36.0m,
+                StockQuantity = 33,
+                ImageUrl = "/images/products/power-bank.jpg",
+                CategoryId = categories["Electronics"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Noise-Cancelling Headphones",
+                Description = "Over-ear headphones with active noise cancelling and 30 hours of battery.",
+                Price = 129.0m,
+                StockQuantity = 9,
+                ImageUrl = "/images/products/headphones.jpg",
+                CategoryId = categories["Electronics"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "USB-C Charger",
+                Description = "65 W gallium nitride charger with two ports.",
+                Price = 29.0m,
+                StockQuantity = 41,
+                ImageUrl = "/images/products/usb-c-charger.jpg",
+                CategoryId = categories["Electronics"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Portable SSD",
+                Description = "1 TB solid state drive, USB 3.2, pocket sized.",
+                Price = 98.0m,
+                StockQuantity = 13,
+                ImageUrl = "/images/products/portable-ssd.jpg",
+                CategoryId = categories["Electronics"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Webcam",
+                Description = "1080p webcam with a privacy shutter and a dual microphone.",
+                Price = 49.0m,
+                StockQuantity = 19,
+                ImageUrl = "/images/products/webcam.jpg",
+                CategoryId = categories["Electronics"].Id
+            },
         };
 
-        context.AddRange(electronics, books, home);
-        context.AddRange(products);
+        var existing = await context.Set<Product>().ToDictionaryAsync(product => product.Name, cancellationToken);
+
+        foreach (var product in products)
+        {
+            if (!existing.TryGetValue(product.Name, out var current))
+            {
+                context.Add(product);
+                continue;
+            }
+
+            if (string.IsNullOrEmpty(current.ImageUrl))
+            {
+                current.ImageUrl = product.ImageUrl;
+                context.Update(current);
+            }
+        }
 
         await context.SaveChangesAsync(cancellationToken);
     }
