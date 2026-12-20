@@ -86,11 +86,11 @@ public static class DatabaseSeeder
             new Product
             {
                 Id = Guid.NewGuid(),
-                Name = "Monitor Riser",
-                Description = "Solid oak riser with a shelf for the keyboard underneath.",
-                Price = 45.0m,
-                StockQuantity = 12,
-                ImageUrl = "/images/products/monitor-riser.jpg",
+                Name = "Pen Pot",
+                Description = "White ceramic pot for pens, pencils and a pair of scissors.",
+                Price = 16.0m,
+                StockQuantity = 24,
+                ImageUrl = "/images/products/pen-pot.jpg",
                 CategoryId = categories["Desk"].Id
             },
             new Product
@@ -386,6 +386,19 @@ public static class DatabaseSeeder
         };
 
         var existing = await context.Set<Product>().ToDictionaryAsync(product => product.Name, cancellationToken);
+
+        // A lot that was renamed keeps its row, so anything that already points at it still resolves.
+        var renames = new Dictionary<string, string> { ["Monitor Riser"] = "Pen Pot" };
+
+        foreach (var (was, now) in renames)
+        {
+            if (existing.TryGetValue(was, out var renamed) && !existing.ContainsKey(now))
+            {
+                renamed.Name = now;
+                context.Update(renamed);
+            }
+        }
+
 
         foreach (var product in products)
         {
