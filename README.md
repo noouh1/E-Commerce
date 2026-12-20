@@ -1,7 +1,7 @@
 # E-Commerce API
 
 A REST backend for an online store, built with ASP.NET Core 8 and a layered clean architecture.
-It covers products, categories, carts and cart items, with JWT authentication and per-user cart ownership.
+It covers products, categories, carts, cart items and orders, with JWT authentication and per-user cart ownership.
 
 The API is a portfolio project: the code is meant to be read as well as run. Every endpoint is
 documented in Swagger, the database is created from EF Core migrations, and `dotnet test` runs the unit tests.
@@ -63,6 +63,9 @@ Base route: `/Api/V1`.
 | GET | `/Api/V1/CartItems?cartId=&pageNumber=&pageSize=` | Bearer | Items in one of your carts |
 | PUT | `/Api/V1/CartItems/{id}` | Bearer | Change the quantity of a line |
 | DELETE | `/Api/V1/CartItems/{id}` | Bearer | Remove a line |
+| POST | `/Api/V1/Orders` | Bearer | Place an order from one of your carts |
+| GET | `/Api/V1/Orders?pageNumber=&pageSize=` | Bearer | The current user's orders |
+| GET | `/Api/V1/Orders/{id}` | Bearer | One order (owner only) |
 
 `GET /health` reports the SQL Server health check.
 
@@ -109,8 +112,9 @@ Prerequisites: .NET 8 SDK and a SQL Server instance.
    dotnet run --project Project.Presentation
    ```
 
-Migrations are applied on startup, and in Development the database is seeded with three
-categories and five products when it is empty, so Swagger has something to show immediately.
+Migrations are applied on startup, and the database is seeded with four categories and thirty-five
+demo products, so Swagger has something to show immediately. Seeding runs in Development, or in
+another environment when `Database:SeedOutsideDevelopment` is set; `Database:Seed=false` turns it off.
 Swagger is enabled in Development at `/swagger`.
 
 ## Tests
@@ -119,11 +123,16 @@ Swagger is enabled in Development at `/swagger`.
 dotnet test
 ```
 
-11 tests currently cover:
+21 tests currently cover:
 
 - the cart controller's `GetById` regression (it used to return every cart),
 - adding a cart item: price comes from the product, stock limits are enforced, another user's cart is refused, existing lines are merged,
 - updating a cart item: the line total is recalculated,
+- placing an order: the order is built from the cart lines at the price the server holds, stock is
+  taken down for every line, and the cart is cleared,
+- an order that cannot go through: a quantity above stock or an empty cart is rejected and the cart is
+  left alone, another user's cart is refused, and a missing cart returns not found,
+- the order controller's `Place` and `GetById` actions,
 - product validation: positive price, known category, valid input.
 
 ## Design notes
@@ -141,12 +150,11 @@ dotnet test
 
 ## Known limitations
 
-- There is no order or checkout flow yet: carts stop at the cart. Orders, stock reservation and
-  payments are the next feature, not something this repository pretends to have.
+- There is no payment step: an order is placed from a cart and its stock is taken in one
+  transaction, but nothing is charged, and shipping, delivery status and cancellation do not exist yet.
 - Access tokens only. Refresh tokens, roles and an admin policy are not implemented, so any
   authenticated user can create products.
 - No integration tests against a real SQL Server; the tests use mocks and run without a database.
-- Google sign-in settings exist in older configuration and are not wired up.
 
 ## License
 
