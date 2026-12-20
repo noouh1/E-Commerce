@@ -45,6 +45,11 @@ public record Response<Type>
         return new Response<Type>(data, "Resource created successfully", true, HttpStatusCode.Created);
     }
     
+    public static Response<Type> Forbidden(string message)
+    {
+        return new Response<Type>(default!, message, false, HttpStatusCode.Forbidden);
+    }
+
     public static Response<Type> Unauthorized(string message)
     {
         return new Response<Type>(default!, message, false, HttpStatusCode.Unauthorized);

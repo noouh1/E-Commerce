@@ -1,24 +1,30 @@
-using AutoMapper;
+using Project.Application.Abstractions.Authentication;
 using Project.Application.Abstractions.Messaging;
 using Project.Application.Abstractions.Repositories;
 using Project.Domain.Responses;
 
-
 namespace Project.Application.Features.Cart.Commands.Delete;
 
-public class DeleteCartCommandHandler(IMapper mapper,IRepository<Domain.Models.Cart.Cart> cartrepository) : ICommandHandler<DeleteCartCommand,Guid>
+public class DeleteCartCommandHandler(
+    IRepository<Domain.Models.Cart.Cart> cartRepository,
+    ICurrentUser currentUser)
+    : ICommandHandler<DeleteCartCommand, Guid>
 {
     public async Task<Response<Guid>> Handle(DeleteCartCommand request, CancellationToken cancellationToken)
     {
-        var Cart = await cartrepository.GetByIdAsync(request.id, cancellationToken);
-        if (Cart is null)
+        var cart = await cartRepository.GetByIdAsync(request.id, cancellationToken);
+        if (cart is null)
         {
-            return Response<Guid>.NotFound("Product not found.");
+            return Response<Guid>.NotFound("Cart not found.");
         }
 
-        await cartrepository.DeleteAsync(Cart, cancellationToken);
-        return Response<Guid>.Success(request.id);
+        if (cart.UserId != currentUser.UserId)
+        {
+            return Response<Guid>.Forbidden("This cart belongs to another user.");
+        }
 
-        
+        await cartRepository.DeleteAsync(cart, cancellationToken);
+
+        return Response<Guid>.Success(request.id);
     }
 }

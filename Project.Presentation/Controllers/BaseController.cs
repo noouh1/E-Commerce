@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Project.Domain.Responses;
@@ -8,8 +8,8 @@ namespace Project.Presentation.Controllers
     [ApiController]
     public class BaseController : ControllerBase
     {
-        private IMediator _mediator;
-        protected IMediator mediator => _mediator ??= HttpContext.RequestServices.GetService<IMediator>();
+        private IMediator? _mediator;
+        protected IMediator mediator => _mediator ??= HttpContext.RequestServices.GetRequiredService<IMediator>();
 
         protected IActionResult Result<TResponse>(Response<TResponse> response)
         {
@@ -21,6 +21,8 @@ namespace Project.Presentation.Controllers
                     return new CreatedResult(string.Empty, response);
                 case HttpStatusCode.Unauthorized:
                     return new UnauthorizedObjectResult(response);
+                case HttpStatusCode.Forbidden:
+                    return new ObjectResult(response) { StatusCode = (int)HttpStatusCode.Forbidden };
                 case HttpStatusCode.BadRequest:
                     return new BadRequestObjectResult(response);
                 case HttpStatusCode.NotFound:
@@ -30,9 +32,9 @@ namespace Project.Presentation.Controllers
                 case HttpStatusCode.UnprocessableEntity:
                     return new UnprocessableEntityObjectResult(response);
                 case HttpStatusCode.UnsupportedMediaType:
-                    var BadRequestObjectResult = new BadRequestObjectResult(response);
-                    BadRequestObjectResult.StatusCode = (int)HttpStatusCode.UnsupportedMediaType;
-                    return BadRequestObjectResult;
+                    var unsupportedMediaTypeResult = new BadRequestObjectResult(response);
+                    unsupportedMediaTypeResult.StatusCode = (int)HttpStatusCode.UnsupportedMediaType;
+                    return unsupportedMediaTypeResult;
                 default:
                     return new BadRequestObjectResult(response);
             }
