@@ -73,8 +73,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
-
+// No https redirect: the API always runs behind a host that terminates TLS (IIS, a proxy, a
+// container ingress). Redirecting here sends clients to a port this app is not listening on.
 app.UseCors("Frontend");
 
 app.UseAuthentication();
