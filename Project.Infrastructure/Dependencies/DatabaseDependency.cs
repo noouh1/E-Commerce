@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Project.Application.Abstractions.Data;
 using Project.Infrastructure.Data;
 using Project.Infrastructure.Interceptors;
 
@@ -14,6 +15,7 @@ public static class DatabaseDependency
         string? connectionString = configuration.GetConnectionString("Database");
         // services.AddScoped<AuditInterceptor>();
         services.AddScoped<SoftDeleteInterceptor>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         // services.AddScoped<NotificationInterceptor>();
 
         services.AddDbContext<ApplicationDbContext>((sp, options) =>
