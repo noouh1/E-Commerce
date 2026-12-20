@@ -21,6 +21,7 @@ public class UpdateProductCommandHandler(IRepository<Product> productRepository)
         product.Price = request.Price;
         product.StockQuantity = request.StockQuantity;
         product.CategoryId = request.CategoryId;
+        product.ImageUrl = request.ImageUrl;
 
         await productRepository.UpdateAsync(product, cancellationToken);
 

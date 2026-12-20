@@ -6,6 +6,7 @@ public record UpdateProductCommand(
     Guid Id,
     string Name,
     string? Description,
+    string? ImageUrl,
     decimal Price,
     int StockQuantity,
     Guid CategoryId) : ICommand<Guid>;

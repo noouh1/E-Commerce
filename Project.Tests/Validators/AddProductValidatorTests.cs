@@ -24,7 +24,7 @@ public class AddProductValidatorTests
         var validator = CreateValidator(categoryId);
 
         var result = await validator.ValidateAsync(
-            new AddProductCommand("Mouse", null, 0m, 5, categoryId));
+            new AddProductCommand("Mouse", null, null, 0m, 5, categoryId));
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, e => e.PropertyName == nameof(AddProductCommand.Price));
@@ -36,7 +36,7 @@ public class AddProductValidatorTests
         var validator = CreateValidator(Guid.NewGuid());
 
         var result = await validator.ValidateAsync(
-            new AddProductCommand("Mouse", null, 10m, 5, Guid.NewGuid()));
+            new AddProductCommand("Mouse", null, null, 10m, 5, Guid.NewGuid()));
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, e => e.PropertyName == nameof(AddProductCommand.CategoryId));
@@ -49,7 +49,7 @@ public class AddProductValidatorTests
         var validator = CreateValidator(categoryId);
 
         var result = await validator.ValidateAsync(
-            new AddProductCommand("Mouse", "Wireless", 24.99m, 5, categoryId));
+            new AddProductCommand("Mouse", "Wireless", "/images/products/mouse.jpg", 24.99m, 5, categoryId));
 
         Assert.True(result.IsValid);
     }

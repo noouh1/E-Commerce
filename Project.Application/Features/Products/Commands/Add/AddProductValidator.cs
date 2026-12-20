@@ -22,6 +22,10 @@ public class AddProductValidator : AbstractValidator<AddProductCommand>
             .MaximumLength(ProductConstants.ProductDescriptionMaxLengthValue)
             .WithMessage(ProductConstants.ProductDescriptionMaxLengthMessage);
 
+        RuleFor(p => p.ImageUrl)
+            .MaximumLength(ProductConstants.ProductImageUrlMaxLengthValue)
+            .WithMessage(ProductConstants.ProductImageUrlMaxLengthMessage);
+
         RuleFor(p => p.Price)
             .GreaterThan(0).WithMessage("Price must be greater than zero.");
 

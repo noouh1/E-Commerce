@@ -19,6 +19,10 @@ namespace Project.Infrastructure.Configurations
                 .HasMaxLength(ProductConstants.ProductDescriptionMaxLengthValue);
 
             builder
+                .Property(x => x.ImageUrl)
+                .HasMaxLength(ProductConstants.ProductImageUrlMaxLengthValue);
+
+            builder
                 .Property(x => x.Price)
                 .HasPrecision(18, 2);
 
