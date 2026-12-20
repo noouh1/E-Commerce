@@ -5,7 +5,7 @@ using Project.Domain.Models.Products;
 namespace Project.Infrastructure.Data;
 
 /// <summary>
-/// The demo catalogue: four categories and twenty-four lots, each with a photo. It adds what is
+/// The demo catalogue: four categories and thirty-five lots, each with a photo. It adds what is
 /// missing and never duplicates a lot, so it is safe to run against a database that is already live.
 /// </summary>
 public static class DatabaseSeeder
@@ -273,6 +273,116 @@ public static class DatabaseSeeder
                 ImageUrl = "/images/products/webcam.jpg",
                 CategoryId = categories["Electronics"].Id
             },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "USB-C Cable",
+                Description = "Braided USB-C to USB-C cable, one metre, 100 W.",
+                Price = 12.0m,
+                StockQuantity = 60,
+                ImageUrl = "/images/products/usb-c-cable.jpg",
+                CategoryId = categories["Desk"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Fountain Pen",
+                Description = "Resin fountain pen with a medium steel nib and a converter.",
+                Price = 46.0m,
+                StockQuantity = 14,
+                ImageUrl = "/images/products/fountain-pen.jpg",
+                CategoryId = categories["Desk"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Notebook",
+                Description = "A5 notebook, 160 pages of 100 gsm paper, lay-flat binding.",
+                Price = 18.0m,
+                StockQuantity = 40,
+                ImageUrl = "/images/products/notebook.jpg",
+                CategoryId = categories["Desk"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Ceramic Mug",
+                Description = "Stoneware mug, 350 ml, matte glaze.",
+                Price = 14.0m,
+                StockQuantity = 45,
+                ImageUrl = "/images/products/ceramic-mug.jpg",
+                CategoryId = categories["Home"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Terracotta Planter",
+                Description = "Hand-thrown terracotta pot, 14 cm, with a drainage hole.",
+                Price = 22.0m,
+                StockQuantity = 26,
+                ImageUrl = "/images/products/terracotta-planter.jpg",
+                CategoryId = categories["Home"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Cutting Board",
+                Description = "Oak cutting board, 38 by 24 cm, oiled finish.",
+                Price = 34.0m,
+                StockQuantity = 18,
+                ImageUrl = "/images/products/cutting-board.jpg",
+                CategoryId = categories["Home"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Scented Candle",
+                Description = "Soy wax candle in a ribbed glass, 40 hours.",
+                Price = 26.0m,
+                StockQuantity = 30,
+                ImageUrl = "/images/products/scented-candle.jpg",
+                CategoryId = categories["Home"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Canvas Tote",
+                Description = "Heavy cotton canvas tote with a flat base.",
+                Price = 19.0m,
+                StockQuantity = 50,
+                ImageUrl = "/images/products/tote-bag.jpg",
+                CategoryId = categories["Home"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Umbrella",
+                Description = "Compact umbrella with a fibreglass frame.",
+                Price = 28.0m,
+                StockQuantity = 22,
+                ImageUrl = "/images/products/umbrella.jpg",
+                CategoryId = categories["Home"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Sunglasses",
+                Description = "Acetate sunglasses with polarised lenses.",
+                Price = 58.0m,
+                StockQuantity = 16,
+                ImageUrl = "/images/products/sunglasses.jpg",
+                CategoryId = categories["Home"].Id
+            },
+            new Product
+            {
+                Id = Guid.NewGuid(),
+                Name = "Backpack",
+                Description = "22 litre daypack, water-resistant, with a padded laptop sleeve.",
+                Price = 72.0m,
+                StockQuantity = 12,
+                ImageUrl = "/images/products/backpack.jpg",
+                CategoryId = categories["Home"].Id
+            },
         };
 
         var existing = await context.Set<Product>().ToDictionaryAsync(product => product.Name, cancellationToken);
@@ -285,7 +395,7 @@ public static class DatabaseSeeder
                 continue;
             }
 
-            if (string.IsNullOrEmpty(current.ImageUrl))
+            if (current.ImageUrl != product.ImageUrl)
             {
                 current.ImageUrl = product.ImageUrl;
                 context.Update(current);
