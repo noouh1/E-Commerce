@@ -385,7 +385,20 @@ public static class DatabaseSeeder
             },
         };
 
-        var existing = await context.Set<Product>().ToDictionaryAsync(product => product.Name, cancellationToken);
+        // Load by list rather than a dictionary: a duplicate name from an interrupted run must not stop the app.
+        var all = await context.Set<Product>().ToListAsync(cancellationToken);
+        var existing = new Dictionary<string, Product>();
+
+        foreach (var group in all.GroupBy(product => product.Name))
+        {
+            var keep = group.First();
+            existing[keep.Name] = keep;
+
+            foreach (var duplicate in group.Skip(1))
+            {
+                context.Remove(duplicate);
+            }
+        }
 
         // A lot that was renamed keeps its row, so anything that already points at it still resolves.
         var renames = new Dictionary<string, string> { ["Monitor Riser"] = "Pen Pot" };
@@ -396,6 +409,8 @@ public static class DatabaseSeeder
             {
                 renamed.Name = now;
                 context.Update(renamed);
+                existing.Remove(was);
+                existing[now] = renamed;
             }
         }
 
@@ -408,9 +423,24 @@ public static class DatabaseSeeder
                 continue;
             }
 
+            // The seed is the catalogue's source of truth, so an existing row follows it:
+            // its photo, and the category the catalogue files it under.
+            var changed = false;
+
             if (current.ImageUrl != product.ImageUrl)
             {
                 current.ImageUrl = product.ImageUrl;
+                changed = true;
+            }
+
+            if (current.CategoryId != product.CategoryId)
+            {
+                current.CategoryId = product.CategoryId;
+                changed = true;
+            }
+
+            if (changed)
+            {
                 context.Update(current);
             }
         }
